@@ -22,10 +22,10 @@ export async function connectDevice() {
       throw new Error("Web Bluetooth is not supported in this browser. Please use Chrome, Edge, or Opera.")
     }
 
-    console.log("[BLE] Starting device scan for MoodMate-Wearable")
+    console.log("[BLE] Starting device scan for MoodMate devices")
 
     const device = await navigator.bluetooth.requestDevice({
-      filters: [{ name: "MoodMate-Wearable" }],
+      filters: [{ namePrefix: "MoodMate" }],
       optionalServices: [SERVICE_UUID],
     })
 
@@ -59,7 +59,7 @@ export async function connectDevice() {
     if (error.name === "NotAllowedError") {
       throw new Error("Bluetooth permission denied")
     } else if (error.name === "NotFoundError") {
-      throw new Error("MoodMate-Wearable device not found")
+      throw new Error("No MoodMate device found. Make sure your device is powered on and nearby.")
     } else if (error.name === "NotSupportedError") {
       throw new Error("Bluetooth not supported on this device")
     }
@@ -186,7 +186,8 @@ export async function disconnectDevice() {
 
     store.setConnected(false)
     store.setDevice(null)
-    store.removeConnectedDevice("MoodMate-Wearable")
+    const deviceName = store.device?.name || "MoodMate-Device"
+    store.removeConnectedDevice(deviceName)
   } catch (error) {
     console.error("[BLE] Error during disconnect:", error)
     useBLEStore.getState().setConnected(false)
